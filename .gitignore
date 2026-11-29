@@ -18,3 +18,10 @@ MEMORY.md
 # Obsidian workspace state
 .obsidian/
 
+# Starter zip and extracted archives
+online-bookstore-STUDENT/
+online-bookstore-integrated-lab-typescript/
+online-bookstore-*.zip*
+online-bookstore-*.cpgz
+
+.github/

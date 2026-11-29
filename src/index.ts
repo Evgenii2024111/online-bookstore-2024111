@@ -1,11 +1,14 @@
 // Week 12: D1 + Vectorize + Workers AI RAG. Educational example.
+import { apiError, writesAllowed } from './http';
+
 interface Env {
   DB: D1Database;
-  VECTORIZE: VectorizeIndex;
-  AI: Ai;
+  VECTORIZE?: VectorizeIndex;
+  AI?: Ai;
   ASSETS: Fetcher;
-  DEMO_TOKEN: string;
-  ADMIN_TOKEN: string;
+  DEMO_TOKEN?: string;
+  ADMIN_TOKEN?: string;
+  WRITES_ENABLED?: string;
 }
 
 type IndexDocument = {
@@ -129,8 +132,20 @@ export default {
     const url=new URL(request.url);
     const {pathname:path}=url;
     const method=request.method;
+
+    if (path !== '/api' && !path.startsWith('/api/')) return env.ASSETS.fetch(request);
+
     try {
-      if(method==='GET' && path==='/api/health') return json({status:'ok',project:'Online Bookstore'});
+      if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) &&
+          path !== '/api/recommendations' && path !== '/api/admin/index' && !writesAllowed(env.WRITES_ENABLED)) {
+        return apiError(403, 'WRITES_DISABLED', 'Purchases and other writes are disabled.');
+      }
+
+      if(method==='GET' && path==='/api/health') {
+        const d1Check = await env.DB.prepare('SELECT 1 AS ok').first<{ok: number}>();
+        if (d1Check?.ok !== 1) return apiError(503, 'DEPENDENCY_UNAVAILABLE', 'Local database unavailable.');
+        return json({status:'ok', d1: d1Check.ok});
+      }
       if(method==='GET' && path==='/api/categories') {
         const {results} = await env.DB.prepare('SELECT * FROM categories ORDER BY id ASC').all();
         return json(results);
@@ -185,8 +200,7 @@ export default {
         if(path==='/api/semantic')return json({query:q,results:await semanticSearch(env,q,3)});
         return json(await recommend(env,q));
       }
-      if(!path.startsWith('/api/')) return env.ASSETS.fetch(request);
-      return json({error:'Not Found'},404);
+      return apiError(404, 'NOT_FOUND', 'API route not found.');
     } catch(error){
       console.error('BOOKSTORE_RAG_ERROR',error);
       return json({error:'Internal Server Error; inspect wrangler dev logs'},500);

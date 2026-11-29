@@ -1,25 +1,48 @@
 {
-  "name": "week12-online-bookstore",
+  "name": "online-bookstore-capstone",
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "build": "tsc",
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "generate-types": "wrangler types",
+    "typecheck": "tsc -p tsconfig.json && tsc -p client/tsconfig.json",
+    "build": "esbuild client/main.tsx --bundle --jsx=automatic --minify --outfile=public/assets/app.js",
+    "watch": "esbuild client/main.tsx --bundle --jsx=automatic --sourcemap --outfile=public/assets/app.js --watch",
+    "dev": "npm run build && wrangler dev",
+    "dev:watch": "npm run build && concurrently -k -n react,worker \"npm run watch\" \"wrangler dev\"",
+    "test:unit": "vitest run --config vitest.config.ts --project unit",
+    "test:ui": "vitest run --config vitest.config.ts --project ui",
+    "test:integration": "npm run build && node scripts/test-integration.mjs",
+    "test:catalog": "vitest run tests/001-catalog.test.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "types": "wrangler types",
+    "db:local": "wrangler d1 migrations apply bookstore-db --local",
+    "seed:local": "wrangler d1 execute bookstore-db --local --file sql/seed.sql",
+    "check:starter": "node scripts/check-starter.mjs",
     "supabase:setup": "node scripts/setup-supabase.mjs"
   },
   "dependencies": {
-    "pg": "^8.13.1"
+    "pg": "^8.23.1",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261113.1",
+    "@cloudflare/workers-types": "^5.20261116.1",
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "16.3.0",
+    "@types/node": "22.15.30",
     "@types/pg": "^8.11.10",
-    "typescript": "^5.8.0",
+    "@types/react": "19.1.12",
+    "@types/react-dom": "19.1.9",
+    "concurrently": "9.2.1",
+    "esbuild": "^0.28.0",
+    "jsdom": "26.1.0",
+    "typescript": "5.9.3",
+    "vite": "^8.4.0",
     "vitest": "^5.1.1",
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.162.0"
   }
 }
