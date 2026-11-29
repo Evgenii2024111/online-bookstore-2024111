@@ -1,0 +1,23 @@
+# Project Proposal — Lab 0
+Status: Ready for Review
+- **Student ID**: 20261124-DT
+- **GitHub URL / actual absolute repository path**: `/Users/ser/Desktop/bookstore`
+- **Problem and intended users**: University students need to find and purchase required textbooks by course code and semester, avoiding buying incorrect editions or wrong books.
+- **Selected extension and why it needs a new entity/relationship**:
+  - **University Textbook Store Extension**: Introduces courses and associates books with specific academic courses.
+  - Requires a new entity `courses` and an M:N relationship junction table `course_books` because a course can require multiple textbooks and a single textbook can be assigned to multiple courses.
+- **Proposed ERD/cardinality**:
+  - `courses (id PK, code UNIQUE NOT NULL, title NOT NULL, instructor NOT NULL, term NOT NULL)`
+  - `course_books (course_id FK -> courses(id), book_id FK -> books(id), is_required INTEGER NOT NULL DEFAULT 1, PRIMARY KEY(course_id, book_id))`
+  - Cardinality: `courses` (1) <-> (N) `course_books` (N) <-> (1) `books` (Many-to-Many).
+- **User story**: As a university student, I want to filter books by my enrolled course code (e.g., CS101) so that I can immediately view and acquire all mandatory textbooks for the semester.
+- **AC-EXT-01 (measurable)**: `GET /api/courses` returns HTTP 200 with an array of available course objects (`id`, `code`, `title`, `instructor`, `term`).
+- **AC-EXT-02 (measurable)**: `GET /api/courses/:id/books` returns HTTP 200 with all textbooks associated with the specified course ID, including `is_required` flag and book metadata.
+- **AC-EXT-03 (failure/boundary)**: Querying a non-existent course (`GET /api/courses/99999/books`) returns HTTP 404 with error code `COURSE_NOT_FOUND`.
+- **Expected SQL and visible React interaction**:
+  - SQL: `SELECT b.*, cb.is_required FROM books b JOIN course_books cb ON b.id = cb.book_id WHERE cb.course_id = ? ORDER BY b.title;`
+  - React UI: Course dropdown/filter bar in catalog allowing one-click selection of course code, updating the book list to display required textbooks.
+- **Out of scope**:
+  - Real student transcript integrations, university SSO, professor syllabus upload parsing.
+- **Actual environment evidence and approval**:
+  - Baseline tool versions, D1 database connectivity, and health API verified in `evidence/setup/`.

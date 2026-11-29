@@ -1,0 +1,4 @@
+Node: v22.20.0
+npm: 10.9.3
+git: git version 2.15.0
+wrangler: 4.162.0

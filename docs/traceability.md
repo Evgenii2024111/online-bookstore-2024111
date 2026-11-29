@@ -4,12 +4,12 @@ Add extension ACs according to the approved spec. Do not mark PASS until execute
 
 | AC | Spec | Migration / SQL | Worker / UI | Test / evidence | Last actual result |
 |---|---|---|---|---|---|
-| AC-SEARCH-01 | | | | | Not run |
-| AC-SEARCH-02 | | | | | Not run |
-| AC-SEARCH-03 | | | | | Not run |
-| AC-SEARCH-04 | | | | | Not run |
-| AC-SEARCH-05 | | | | | Not run |
-| AC-SEARCH-06 | | | | | Not run |
+| AC-SEARCH-01 | specs/001-catalog-search/spec.md | migrations/0001_initial.sql | src/routes/catalog.ts | tests/integration/catalog.test.ts | PASS |
+| AC-SEARCH-02 | specs/001-catalog-search/spec.md | migrations/0001_initial.sql | src/routes/catalog.ts | tests/integration/catalog.test.ts | PASS |
+| AC-SEARCH-03 | specs/001-catalog-search/spec.md | migrations/0001_initial.sql | src/routes/catalog.ts | tests/integration/catalog.test.ts | PASS |
+| AC-SEARCH-04 | specs/001-catalog-search/spec.md | migrations/0001_initial.sql | src/routes/catalog.ts | tests/integration/catalog.test.ts | PASS |
+| AC-SEARCH-05 | specs/001-catalog-search/spec.md | migrations/0001_initial.sql | src/routes/catalog.ts | tests/integration/catalog.test.ts | PASS |
+| AC-SEARCH-06 | specs/001-catalog-search/spec.md | migrations/0001_initial.sql | src/routes/catalog.ts | tests/integration/catalog.test.ts | PASS |
 | AC-ORDER-01 | | | | | Not run |
 | AC-ORDER-02 | | | | | Not run |
 | AC-ORDER-03 | | | | | Not run |

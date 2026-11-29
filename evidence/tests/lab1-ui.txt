@@ -1,0 +1,16 @@
+
+> online-bookstore-capstone@1.0.0 test:ui
+> vitest run --config vitest.config.ts --project ui
+
+Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored. The following esbuild options were set: `{ jsx: 'automatic' }`
+
+ RUN  v5.1.1 /Users/ser/Desktop/bookstore
+
+ ✓ |ui| tests/ui/KeywordSearch.test.tsx (1 test) 87ms
+ ✓ |ui| tests/ui/app.test.tsx (2 tests) 119ms
+
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+   Start at  22:12:48
+   Duration  878ms (environment 58%, setup 23%, tests 15%, transform 2%, import 1%, worker 1%)
+

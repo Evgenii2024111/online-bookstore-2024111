@@ -1,0 +1,8 @@
+
+> online-bookstore-capstone@1.0.0 build
+> esbuild client/main.tsx --bundle --jsx=automatic --minify --outfile=public/assets/app.js
+
+
+  public/assets/app.js  187.5kb
+
+⚡ Done in 36ms

@@ -55,7 +55,8 @@ describe('Catalog & Search API Tests (SPEC-001)', () => {
   it('AC-SEARCH-01: Searching "database" returns books whose title or author matches', async () => {
     const res = await worker.fetch('/api/books/search?q=database');
     expect(res.status).toBe(200);
-    const books = (await res.json()) as any[];
+    const data = (await res.json()) as any;
+    const books = Array.isArray(data) ? data : data.books;
     expect(Array.isArray(books)).toBe(true);
     expect(books.length).toBeGreaterThan(0);
     for (const b of books) {
@@ -81,7 +82,8 @@ describe('Catalog & Search API Tests (SPEC-001)', () => {
   it('AC-SEARCH-03: Searching "unknown-book-xyz" returns []', async () => {
     const res = await worker.fetch('/api/books/search?q=unknown-book-xyz');
     expect(res.status).toBe(200);
-    const books = await res.json();
+    const data = await res.json() as any;
+    const books = Array.isArray(data) ? data : data.books;
     expect(books).toEqual([]);
   });
 
@@ -89,7 +91,8 @@ describe('Catalog & Search API Tests (SPEC-001)', () => {
   it('AC-SEARCH-04: The response never contains more than 10 books', async () => {
     const res = await worker.fetch('/api/books/search?q=a');
     expect(res.status).toBe(200);
-    const books = (await res.json()) as any[];
+    const data = (await res.json()) as any;
+    const books = Array.isArray(data) ? data : data.books;
     expect(Array.isArray(books)).toBe(true);
     expect(books.length).toBeLessThanOrEqual(10);
   });

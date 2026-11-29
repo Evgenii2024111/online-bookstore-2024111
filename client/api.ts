@@ -19,9 +19,9 @@ export async function getHealth(signal?: AbortSignal): Promise<Health> {
   if (h?.status !== 'ok' || h.d1 !== 1) throw new Error('Invalid health response');
   return h;
 }
-export const getCategories = () => json<{categories: Category[]}>('/api/categories');
-export const getBooks = () => json<{books: Book[]}>('/api/books');
-export const getBook = (id: number) => json<Book>(`/api/books/${id}`);
+export const getCategories = (signal?: AbortSignal) => json<{categories: Category[]}>('/api/categories', {signal});
+export const getBooks = (signal?: AbortSignal) => json<{books: Book[]}>('/api/books', {signal});
+export const getBook = (id: number, signal?: AbortSignal) => json<Book>(`/api/books/${id}`, {signal});
 export const searchBooks = (q: string, signal?: AbortSignal) => json<{books: Book[]}>(`/api/books/search?q=${encodeURIComponent(q)}`, {signal});
 export const purchase = (body: Purchase) => json<Receipt>('/api/orders', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
 export const getOrderStatus = (id: number, key: string) => json<{status: 'pending' | 'processed'}>(`/api/orders/${id}/status`, {headers: {'X-Request-Key': key}});

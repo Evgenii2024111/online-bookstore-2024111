@@ -1,0 +1,4 @@
+
+> online-bookstore-capstone@1.0.0 typecheck
+> tsc -p tsconfig.json && tsc -p client/tsconfig.json
+

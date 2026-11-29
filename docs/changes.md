@@ -20,7 +20,7 @@ During testing of the search endpoint with queries containing leading or trailin
   - Added `FR-SEARCH-06`: Trim leading and trailing whitespace from the search query before evaluation.
   - Added `AC-SEARCH-06`: Searching `"  database  "` returns the same results as searching `"database"`.
   - Refined `AC-SEARCH-05`: Queries consisting solely of whitespace characters must return HTTP 400 Bad Request.
-- **Codebase (`src/index.ts`)**:
+- **Codebase (`src/routes/catalog.ts`, `src/index.ts`)**:
   - `const q = rawQ.trim().toLowerCase();`
   - Rejection if `rawQ === null || rawQ.trim() === ''`.
 - **Database**: No migration required; search pattern sanitization handled in API layer.

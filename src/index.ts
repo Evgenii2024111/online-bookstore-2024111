@@ -1,5 +1,6 @@
 // Week 12: D1 + Vectorize + Workers AI RAG. Educational example.
 import { apiError, writesAllowed } from './http';
+import { getBooks, getCategories, getBook, searchBooks } from './routes/catalog';
 
 interface Env {
   DB: D1Database;
@@ -28,7 +29,7 @@ const GENERATION_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 function json(data: unknown, status=200): Response {
   return Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 }
-function isAuthorized(request:Request, token:string, url?:URL):boolean {
+function isAuthorized(request:Request, token?:string, url?:URL):boolean {
   if (!token) return false;
   if (request.headers.get('Authorization') === `Bearer ${token}`) return true;
   if (url && url.searchParams.get('token') === token) return true;
@@ -39,6 +40,7 @@ function validQuery(url:URL):string | null {
   return q.length >= 3 && q.length <= 200 ? q : null;
 }
 async function embed(env:Env, text:string):Promise<number[]> {
+  if (!env.AI) throw new Error('AI binding missing');
   const output = (await env.AI.run(EMBEDDING_MODEL,{text:[text]})) as { data?: number[][] };
   const values = output.data?.[0];
   if(!values || values.length!==384 || values.some((x: number)=>!Number.isFinite(x))) {
@@ -63,10 +65,12 @@ async function indexDocuments(env:Env) {
     });
   }
   if(!vectors.length) return {indexed:0,message:'No documents to index'};
+  if (!env.VECTORIZE) throw new Error('VECTORIZE binding missing');
   const mutation=await env.VECTORIZE.upsert(vectors);
   return {indexed:vectors.length,mutation};
 }
 async function semanticSearch(env:Env, q:string, topK=3):Promise<RetrievedDocument[]> {
+  if (!env.VECTORIZE) throw new Error('VECTORIZE binding missing');
   const vector=await embed(env,q);
   const matches=await env.VECTORIZE.query(vector,{topK});
   const rows=await Promise.all(matches.matches.map(async m=>{
@@ -94,6 +98,7 @@ Price: $${(d.price_cents/100).toFixed(2)}
 Stock: ${d.stock}
 Document: ${d.content.slice(0,1200)}
 `).join('\n---\n');
+  if (!env.AI) throw new Error('AI binding missing');
   const output=(await env.AI.run(GENERATION_MODEL,{
     messages:[
       {role:'system',content:`You are an Online Bookstore assistant.
@@ -147,42 +152,17 @@ export default {
         return json({status:'ok', d1: d1Check.ok});
       }
       if(method==='GET' && path==='/api/categories') {
-        const {results} = await env.DB.prepare('SELECT * FROM categories ORDER BY id ASC').all();
-        return json(results);
+        return await getCategories(env.DB);
       }
       if(method==='GET' && path==='/api/books/search') {
-        const rawQ = url.searchParams.get('q');
-        if (rawQ === null || rawQ.trim() === '') {
-          return json({ error: 'Search query cannot be empty' }, 400);
-        }
-        const q = rawQ.trim().toLowerCase();
-        const pattern = `%${q}%`;
-        const { results } = await env.DB.prepare(`
-          SELECT b.*, c.name as category_name
-          FROM books b
-          LEFT JOIN categories c ON b.category_id = c.id
-          WHERE LOWER(b.title) LIKE ? OR LOWER(b.author) LIKE ?
-          LIMIT 10
-        `).bind(pattern, pattern).all();
-        return json(results);
+        return await searchBooks(env.DB, url.searchParams.get('q'));
       }
       const singleBookMatch = path.match(/^\/api\/books\/(\d+)$/);
       if(method==='GET' && singleBookMatch) {
-        const bookId = Number(singleBookMatch[1]);
-        const book = await env.DB.prepare('SELECT b.*, c.name as category_name FROM books b LEFT JOIN categories c ON b.category_id = c.id WHERE b.id = ?')
-          .bind(bookId).first();
-        if(!book) return json({ error: 'Book not found' }, 404);
-        return json(book);
+        return await getBook(env.DB, Number(singleBookMatch[1]));
       }
       if(method==='GET' && path==='/api/books') {
-        const categoryId = url.searchParams.get('category_id');
-        if (categoryId) {
-          const {results} = await env.DB.prepare('SELECT b.*, c.name as category_name FROM books b JOIN categories c ON b.category_id = c.id WHERE b.category_id = ? ORDER BY b.id')
-            .bind(Number(categoryId)).all();
-          return json({books:results});
-        }
-        const {results}=await env.DB.prepare('SELECT b.*, c.name as category_name FROM books b JOIN categories c ON b.category_id = c.id ORDER BY b.id').all();
-        return json({books:results});
+        return await getBooks(env.DB);
       }
       if(method==='GET' && path==='/api/documents') {
         const {results}=await env.DB.prepare('SELECT * FROM book_documents ORDER BY document_id').all();

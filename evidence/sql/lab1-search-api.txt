@@ -1,0 +1,27 @@
+
+ ⛅️ wrangler 4.162.0
+────────────────────
+Resource location: local 
+
+Use --remote if you want to access the remote instance.
+
+🌀 Executing on local database bookstore-db (b57259e0-5e2b-4d3b-a9b7-1f70be406028) from .wrangler/state/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 1 command executed successfully.
+[
+  {
+    "results": [
+      {
+        "id": 2,
+        "title": "Database Design",
+        "author": "B. Lee",
+        "price_cents": 2499,
+        "stock": 2
+      }
+    ],
+    "success": true,
+    "meta": {
+      "duration": 0
+    }
+  }
+]
