@@ -1,0 +1,14 @@
+Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored. The following esbuild options were set: `{ jsx: 'automatic' }`
+
+ RUN  v5.1.1 /Users/ser/Desktop/bookstore
+
+ ✓ |ui| tests/ui/OrderReceipt.test.tsx (1 test) 129ms
+ ✓ |ui| tests/ui/KeywordSearch.test.tsx (2 tests) 191ms
+ ✓ |ui| tests/ui/app.test.tsx (2 tests) 199ms
+ ✓ |ui| tests/ui/PurchaseForm.test.tsx (5 tests) 349ms
+
+ Test Files  4 passed (4)
+      Tests  10 passed (10)
+   Start at  15:36:05
+   Duration  2.18s (environment 60%, setup 25%, tests 12%, transform 2%, import 1%)
+

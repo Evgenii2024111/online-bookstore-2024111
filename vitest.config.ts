@@ -24,6 +24,19 @@ export default defineConfig({
           environment: 'node',
           include: ['tests/001-catalog.test.ts']
         }
+      },
+      {
+        test: {
+          name: 'core-a',
+          environment: 'node',
+          include: [
+            'tests/integration/fts.test.ts',
+            'tests/integration/purchase.test.ts',
+            'tests/integration/idempotency.test.ts',
+            'tests/concurrency/**/*.test.ts'
+          ],
+          testTimeout: 30000
+        }
       }
     ]
   }

@@ -1,0 +1,78 @@
+Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored. The following esbuild options were set: `{ jsx: 'automatic' }`
+
+ RUN  v5.1.1 /Users/ser/Desktop/bookstore
+
+stderr | tests/concurrency/purchase-concurrency.test.ts
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 1/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 2/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 3/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 4/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 5/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 6/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 7/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 8/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 9/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 10/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 11/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 12/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 13/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 14/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 15/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 16/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 17/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 18/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 19/20: PASS
+
+stdout | tests/concurrency/purchase-concurrency.test.ts > Concurrent Purchase Protection (AC-ORDER-03 / TC-18) > prevents overselling across 20 independent concurrent trials at stock = 1
+Trial 20/20: PASS
+
+ ✓ |core-a| tests/concurrency/purchase-concurrency.test.ts (1 test) 5190ms
+   ✓ Concurrent Purchase Protection (AC-ORDER-03 / TC-18) (1)
+     ✓ prevents overselling across 20 independent concurrent trials at stock = 1 4241ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:35:40
+   Duration  7.33s (tests 73%, import 24%, transform 3%)
+
