@@ -1,19 +1,19 @@
 # Lab checkpoints (see course plan §§8–15)
 
 ## Lab 0
-- [ ] Actual versions, baseline commit, local health, UI shell, typecheck/build and baseline tests.
-- [ ] Spec Kit initialized; main selected repo; Wiki open; proposal one story and three measurable ACs.
+- [x] Actual versions, baseline commit, local health, UI shell, typecheck/build and baseline tests.
+- [x] Spec Kit initialized; main selected repo; Wiki open; proposal one story and three measurable ACs.
 
 ## Lab 1 — due Dec 1
-- [ ] Approve constitution and 001 spec/plan/tasks; draft 004 and extension ERD.
-- [ ] Design six tables, constraints, 3NF, JOIN/GROUP BY, seed, real SQL search, React catalog/detail.
-- [ ] AC-SEARCH-01..05, AC-UI-01..03; CHG-001 and AC-SEARCH-06; actual SQL/API/UI evidence.
+- [x] Approve constitution and 001 spec/plan/tasks; draft 004 and extension ERD.
+- [x] Design six tables, constraints, 3NF, JOIN/GROUP BY, seed, real SQL search, React catalog/detail.
+- [x] AC-SEARCH-01..05, AC-UI-01..03; CHG-001 and AC-SEARCH-06; actual SQL/API/UI evidence.
 
 ## Lab 2 — due Dec 3
-- [ ] 002 approved; FTS5 sync and export limitation recorded; atomic purchase, write guard/error envelope.
-- [ ] AC-ORDER-01..09 and AC-UI-04..05, stock/idempotency/outbox/rollback, 20 isolated trials.
-- [ ] Test-only unsafe variant without/with CHECK; document detection power and partial writes; DO optional.
-- [ ] Real evidence, converge, core-a only after verification.
+- [x] 002 approved; FTS5 sync and export limitation recorded; atomic purchase, write guard/error envelope.
+- [x] AC-ORDER-01..09 and AC-UI-04..05, stock/idempotency/outbox/rollback, 20 isolated trials.
+- [x] Test-only unsafe variant without/with CHECK; document detection power and partial writes; DO optional.
+- [x] Real evidence, converge, core-a only after verification.
 
 ## Lab 3 — due Dec 8
 - [ ] 003 and 004 approved; Queue retry, scheduled drain, inbox + sales_daily projection, scoped status.

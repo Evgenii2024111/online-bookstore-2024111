@@ -6,7 +6,15 @@
 - [[test-results-and-lessons]] — Test executions, lessons learned, and regression safeguards
 - [[log]] — Daily chronological record of project milestones
 
-## Ingested Source Records
+## Session 2 Knowledge Graph (Core A: Transactions, Concurrency & FTS5)
+- [[database-transactions]] — D1 `DB.batch()` all-or-nothing atomicity and rollback behavior
+- [[concurrency-control]] — Race conditions, 20-trial concurrent proofs, and negative controls
+- [[idempotency]] — Request-key UUID preservation, `UNIQUE` constraint, and `409` conflicts
+- [[fts5-search]] — `books_fts` inverted index, triggers, query plans, and export limitations
+- [[transactional-outbox]] — Atomic `order_events` emission alongside `orders`
+- [[react-purchase-flow]] — `PurchaseForm`, `OrderReceipt`, `useRef` retries, and `pending` lock
+
+## Ingested Source Records (Lab 1)
 - [[sources/lab1-database-design]] — Relational 3NF database schema & D1 migrations
 - [[sources/lab1-sql-search]] — SQL keyword search, parameterization & escaping
 - [[sources/lab1-react-data-flow]] — React full-stack catalog & component hierarchy

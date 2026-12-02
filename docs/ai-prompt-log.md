@@ -76,3 +76,19 @@ This log documents AI agent invocations, skill usage, prompt inputs, and verific
   ```
 - **Output Artifact**: `specs/004-university-textbooks/spec.md`
 - **Result**: Approved.
+
+---
+
+## Session 2 / Lab 2 — FTS5, Atomic Purchase, Concurrency & Outbox (2026-12-02)
+
+### Entry 8: Feature Specification, Plan & Data Model (`002-purchase`)
+- **Artifacts**: `specs/002-purchase/spec.md`, `specs/002-purchase/plan.md`, `specs/002-purchase/data-model.md`, `specs/002-purchase/tasks.md`
+- **Scope**: FTS5 search (`mode=fts` via `CHG-002`), atomic D1 `DB.batch()` purchase transaction, `CHECK (stock >= 0)`, `UNIQUE(request_key)` idempotency, `order_events` transactional outbox, `WRITES_ENABLED` guard, standardized `apiError` envelope, and React `PurchaseForm` / `OrderReceipt`.
+
+### Entry 9: Implementation, Tests & Convergence
+- **Actions**:
+  - Created and applied `migrations/0002_fts.sql` (`order_events`, `idx_order_items_order_book`, `customers` view, FTS5 `rebuild` backfill).
+  - Implemented `src/services/search.ts`, `src/services/purchase.ts`, `src/routes/orders.ts`, and updated `src/routes/catalog.ts` & `src/index.ts`.
+  - Implemented `client/components/OrderReceipt.tsx`, `client/components/PurchaseForm.tsx`, search mode selector in `KeywordSearch.tsx`, and integrated `refreshBooks` + `pending` lock in `client/App.tsx`.
+  - Verified all unit, UI, integration, 20-trial concurrency, and negative-control (Experiments A/B/C) suites against real `workerd` + D1 (`evidence/tests/`, `evidence/sql/`).
+  - Ingested sanitized snapshots into `wiki/raw/` and updated the Obsidian knowledge graph.

@@ -1,6 +1,7 @@
 // Week 12: D1 + Vectorize + Workers AI RAG. Educational example.
 import { apiError, writesAllowed } from './http';
 import { getBooks, getCategories, getBook, searchBooks } from './routes/catalog';
+import { handleOrder } from './routes/orders';
 
 interface Env {
   DB: D1Database;
@@ -155,7 +156,11 @@ export default {
         return await getCategories(env.DB);
       }
       if(method==='GET' && path==='/api/books/search') {
-        return await searchBooks(env.DB, url.searchParams.get('q'));
+        return await searchBooks(env.DB, url.searchParams.get('q'), url.searchParams.get('mode'));
+      }
+      if(path==='/api/orders') {
+        if (method === 'POST') return await handleOrder(request, env);
+        return apiError(405, 'METHOD_NOT_ALLOWED', 'Method not allowed for /api/orders.');
       }
       const singleBookMatch = path.match(/^\/api\/books\/(\d+)$/);
       if(method==='GET' && singleBookMatch) {
@@ -169,13 +174,13 @@ export default {
         return json({documents:results});
       }
       if(method==='POST' && path==='/api/admin/index') {
-        if(!isAuthorized(request,env.ADMIN_TOKEN,url))return json({error:'Unauthorized'},401);
+        if(!isAuthorized(request,env.ADMIN_TOKEN,url))return apiError(401, 'UNAUTHORIZED', 'Unauthorized');
         return json(await indexDocuments(env));
       }
       if(method==='GET' && ['/api/fts','/api/semantic','/api/recommend'].includes(path)) {
-        if(!isAuthorized(request,env.DEMO_TOKEN,url))return json({error:'Unauthorized'},401);
+        if(!isAuthorized(request,env.DEMO_TOKEN,url))return apiError(401, 'UNAUTHORIZED', 'Unauthorized');
         const q=validQuery(url);
-        if(!q)return json({error:'q must contain 3 to 200 characters'},400);
+        if(!q)return apiError(400, 'INVALID_INPUT', 'q must contain 3 to 200 characters');
         if(path==='/api/fts')return json({query:q,results:await keywordSearch(env,q)});
         if(path==='/api/semantic')return json({query:q,results:await semanticSearch(env,q,3)});
         return json(await recommend(env,q));
@@ -183,7 +188,7 @@ export default {
       return apiError(404, 'NOT_FOUND', 'API route not found.');
     } catch(error){
       console.error('BOOKSTORE_RAG_ERROR',error);
-      return json({error:'Internal Server Error; inspect wrangler dev logs'},500);
+      return apiError(500, 'INTERNAL_ERROR', 'Internal Server Error; inspect wrangler dev logs');
     }
   }
 } satisfies ExportedHandler<Env>;

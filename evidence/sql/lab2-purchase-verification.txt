@@ -1,0 +1,57 @@
+=== 1. Live POST /api/orders (First Request -> 201 Created) ===
+HTTP/1.1 201 Created
+Content-Length: 72
+Content-Type: application/json
+
+{"orderId":1,"bookId":1,"qty":1,"unitPriceCents":1999,"totalCents":1999}
+
+=== 2. Live POST /api/orders (Idempotent Replay -> 200 OK) ===
+HTTP/1.1 200 OK
+Content-Length: 72
+Content-Type: application/json
+
+{"orderId":1,"bookId":1,"qty":1,"unitPriceCents":1999,"totalCents":1999}
+
+=== 3. Live FTS5 Search API (mode=fts) ===
+HTTP/1.1 200 OK
+Content-Length: 494
+Content-Type: application/json
+
+{"books":[{"id":2,"categoryId":1,"category_id":1,"title":"Database Design","author":"B. Lee","description":"Learn database normalization, primary keys, foreign keys, ER modeling, and transactions.","priceCents":2499,"price_cents":2499,"stock":2},{"id":6,"categoryId":1,"category_id":1,"title":"Distributed Data Systems","author":"F. Park","description":"Understand consistency, concurrency, transactions, and distributed database applications.","priceCents":3499,"price_cents":3499,"stock":1}]}
+
+=== 4. Direct D1 SQL JOIN Verification ===
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+
+ ⛅️ wrangler 4.162.0 (update available 4.170.0)
+───────────────────────────────────────────────
+Resource location: local 
+
+Use --remote if you want to access the remote instance.
+
+🌀 Executing on local database bookstore-db (b57259e0-5e2b-4d3b-a9b7-1f70be406028) from .wrangler/state/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 1 command executed successfully.
+[
+  {
+    "results": [
+      {
+        "order_id": 1,
+        "customer_id": 1,
+        "title": "SQL for Beginners",
+        "quantity": 1,
+        "unit_price_cents": 1999,
+        "total_cents": 1999,
+        "stock": 2,
+        "event_type": "order.created",
+        "published_at": null,
+        "processed_at": null
+      }
+    ],
+    "success": true,
+    "meta": {
+      "duration": 1
+    }
+  }
+]

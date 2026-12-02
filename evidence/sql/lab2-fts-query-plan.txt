@@ -1,0 +1,55 @@
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+
+ ⛅️ wrangler 4.162.0 (update available 4.170.0)
+───────────────────────────────────────────────
+Resource location: local 
+
+Use --remote if you want to access the remote instance.
+
+🌀 Executing on local database bookstore-db (b57259e0-5e2b-4d3b-a9b7-1f70be406028) from .wrangler/state/v3/d1:
+🌀 To execute on your remote database, add a --remote flag to your wrangler command.
+🚣 2 commands executed successfully.
+[
+  {
+    "results": [
+      {
+        "id": 2,
+        "parent": 0,
+        "notused": 216,
+        "detail": "SCAN books"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "duration": 0
+    }
+  },
+  {
+    "results": [
+      {
+        "id": 5,
+        "parent": 0,
+        "notused": 156,
+        "detail": "SCAN books_fts VIRTUAL TABLE INDEX 0:M3"
+      },
+      {
+        "id": 10,
+        "parent": 0,
+        "notused": 45,
+        "detail": "SEARCH b USING INTEGER PRIMARY KEY (rowid=?)"
+      },
+      {
+        "id": 25,
+        "parent": 0,
+        "notused": 0,
+        "detail": "USE TEMP B-TREE FOR ORDER BY"
+      }
+    ],
+    "success": true,
+    "meta": {
+      "duration": 0
+    }
+  }
+]

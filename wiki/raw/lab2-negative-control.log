@@ -1,0 +1,29 @@
+Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored. The following esbuild options were set: `{ jsx: 'automatic' }`
+
+ RUN  v5.1.1 /Users/ser/Desktop/bookstore
+
+stderr | tests/concurrency/unsafe-purchase.test.ts
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+
+stdout | tests/concurrency/unsafe-purchase.test.ts > Negative Control Experiments A, B, and C (20 Trials Each) > Experiment A: Unsafe non-transactional purchase WITHOUT CHECK causes overselling & negative stock
+Experiment A (No CHECK, No Batch): Overselling=20/20, PartialWrites=0/20, Correct=0/20
+
+stdout | tests/concurrency/unsafe-purchase.test.ts > Negative Control Experiments A, B, and C (20 Trials Each) > Experiment B: CHECK constraint WITHOUT atomic DB.batch prevents negative stock but leaves orphaned orders
+Experiment B (CHECK Only, No Batch): Overselling=0/20, PartialWrites=20/20, Correct=0/20
+
+stdout | tests/concurrency/unsafe-purchase.test.ts > Negative Control Experiments A, B, and C (20 Trials Each) > Experiment C: CHECK constraint + atomic DB.batch prevents both negative stock and partial writes (20/20 pass)
+Experiment C (CHECK + Atomic Batch): Overselling=0/20, PartialWrites=0/20, Correct=20/20
+
+ ✓ |core-a| tests/concurrency/unsafe-purchase.test.ts (3 tests) 12477ms
+   ✓ Negative Control Experiments A, B, and C (20 Trials Each) (3)
+     ✓ Experiment A: Unsafe non-transactional purchase WITHOUT CHECK causes overselling & negative stock 3801ms
+     ✓ Experiment B: CHECK constraint WITHOUT atomic DB.batch prevents negative stock but leaves orphaned orders 3235ms
+     ✓ Experiment C: CHECK constraint + atomic DB.batch prevents both negative stock and partial writes (20/20 pass) 3758ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  15:35:49
+   Duration  14.73s (tests 86%, import 12%, transform 2%)
+

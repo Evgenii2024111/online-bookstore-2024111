@@ -36,13 +36,15 @@ form {
   gap: 10px;
   margin-bottom: 16px;
 }
-input {
+input,
+select {
   flex: 1;
   min-width: 180px;
   padding: 12px;
   border: 1px solid #cbd6df;
   border-radius: 5px;
   font-size: 16px;
+  background: white;
 }
 button {
   padding: 10px 16px;
@@ -63,14 +65,22 @@ button:disabled {
   gap: 20px;
 }
 .book-card,
-.book-detail {
+.book-detail,
+.purchase-form,
+.order-receipt {
   background: white;
   border: 1px solid #d9e0e7;
   border-radius: 8px;
   padding: 20px;
 }
-.book-detail {
+.book-detail,
+.purchase-form,
+.order-receipt {
   margin-top: 20px;
+}
+.order-receipt {
+  background: #f0fdf4;
+  border-color: #86efac;
 }
 .price {
   font-size: 20px;

@@ -1,20 +1,22 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getBooks, getHealth, searchBooks } from "./api";
 import type { Book } from "./types";
 import { StatusMessage } from "./components/StatusMessage";
 import { BookCatalog } from "./components/BookCatalog";
 import { KeywordSearch } from "./components/KeywordSearch";
 import { BookDetail } from "./components/BookDetail";
+import { PurchaseForm } from "./components/PurchaseForm";
 
 export default function App() {
   const [health, setHealth] = useState<"loading" | "ok" | "error">("loading");
-  const [attempt, setAttempt] = useState(0);
+  const [attempt] = useState(0);
 
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [mode, setMode] = useState("Catalog");
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [pending, setPending] = useState(false);
 
   // Health check request
   useEffect(() => {
@@ -30,37 +32,42 @@ export default function App() {
     return () => controller.abort();
   }, [attempt]);
 
+  const refreshBooks = useCallback(async (signal?: AbortSignal) => {
+    setLoading(true);
+    try {
+      const result = await getBooks(signal);
+      if (!signal?.aborted) {
+        setBooks(result?.books ?? []);
+        setError("");
+      }
+    } catch (err) {
+      if (!signal?.aborted) {
+        setError(err instanceof Error ? err.message : "Could not load inventory.");
+        throw err;
+      }
+    } finally {
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
+    }
+  }, []);
+
   // Initial catalog request
   useEffect(() => {
     const controller = new AbortController();
-    getBooks(controller.signal)
-      .then(data => {
-        if (!controller.signal.aborted) {
-          setBooks(data?.books ?? []);
-        }
-      })
-      .catch(err => {
-        if (!controller.signal.aborted) {
-          setError(err?.message ?? "Failed to load books.");
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      });
+    void refreshBooks(controller.signal).catch(() => {});
     return () => controller.abort();
-  }, []);
+  }, [refreshBooks]);
 
-  // Search request
-  async function handleSearch(query: string) {
-    if (loading) return;
+  // Search request (LIKE or FTS5)
+  async function handleSearch(query: string, searchMode: "like" | "fts" = "like") {
+    if (loading || pending) return;
     setLoading(true);
     setError("");
     setSelectedId(null);
-    setMode("Search Results");
+    setMode(searchMode === "fts" ? "Full-Text Search Results" : "Search Results");
     try {
-      const result = await searchBooks(query);
+      const result = await searchBooks(query, undefined, searchMode);
       setBooks(result?.books ?? []);
     } catch (err) {
       setBooks([]);
@@ -72,21 +79,18 @@ export default function App() {
 
   // Return to full catalog
   async function handleCatalog() {
-    if (loading) return;
-    setLoading(true);
-    setError("");
+    if (loading || pending) return;
     setSelectedId(null);
     setMode("Catalog");
-    try {
-      const result = await getBooks();
-      setBooks(result?.books ?? []);
-    } catch (err) {
-      setBooks([]);
-      setError(err instanceof Error ? err.message : "Catalog request failed.");
-    } finally {
-      setLoading(false);
-    }
+    await refreshBooks().catch(() => {});
   }
+
+  function handleSelectBook(id: number) {
+    if (pending || loading) return;
+    setSelectedId(id);
+  }
+
+  const selectedBook = books.find((b) => b.id === selectedId);
 
   return (
     <main className="container">
@@ -96,7 +100,9 @@ export default function App() {
       </header>
 
       <section aria-labelledby="health" className="health-section">
-        <h2 id="health" style={{ display: "none" }}>Environment check</h2>
+        <h2 id="health" style={{ display: "none" }}>
+          Environment check
+        </h2>
         <StatusMessage error={health === "error"}>
           {health === "loading"
             ? "Checking Worker and D1…"
@@ -107,8 +113,8 @@ export default function App() {
       </section>
 
       <section className="catalog-section">
-        <KeywordSearch busy={loading} onSearch={handleSearch} />
-        <button disabled={loading} onClick={handleCatalog}>
+        <KeywordSearch busy={loading || pending} onSearch={handleSearch} />
+        <button disabled={loading || pending} onClick={handleCatalog}>
           Show all books
         </button>
 
@@ -119,11 +125,27 @@ export default function App() {
         {!loading && !error && (
           <>
             <p role="status">{books.length} books found</p>
-            <BookCatalog books={books} onSelect={setSelectedId} />
+            <BookCatalog books={books} onSelect={handleSelectBook} />
           </>
         )}
+
         {selectedId !== null && (
-          <BookDetail id={selectedId} onClose={() => setSelectedId(null)} />
+          <BookDetail
+            id={selectedId}
+            onClose={() => {
+              if (!pending) setSelectedId(null);
+            }}
+          />
+        )}
+
+        {selectedBook && (
+          <PurchaseForm
+            key={selectedBook.id}
+            book={selectedBook}
+            customerId={1}
+            onPurchased={refreshBooks}
+            onPendingChange={setPending}
+          />
         )}
       </section>
     </main>
