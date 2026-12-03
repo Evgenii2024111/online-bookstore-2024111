@@ -1,0 +1,73 @@
+Both esbuild and oxc options were set. oxc options will be used and esbuild options will be ignored. The following esbuild options were set: `{ jsx: 'automatic' }`
+
+ RUN  v5.1.1 /Users/ser/Desktop/bookstore
+
+stderr | tests/integration/events.test.ts
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+
+stderr | tests/integration/semantic.test.ts
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+
+stderr | tests/integration/rag.test.ts
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+
+stderr | tests/integration/courses.test.ts
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mProxy environment variables detected. We'll use your proxy for fetch requests.[0m
+
+
+
+stderr | tests/integration/events.test.ts > Session 3: Outbox, Idempotent Queue Consumer, Cron & Order Status > AC-EVT-01: keeps HTTP 201 when queue publish fails
+Outbox publish failed {
+  eventId: 1,
+  err: Error: Queue temporarily unreachable
+      at Object.send (/Users/ser/Desktop/bookstore/tests/integration/events.test.ts:20:15)
+      at publishOrderEvent (/Users/ser/Desktop/bookstore/src/services/outbox.ts:17:27)
+      at handleOrder (/Users/ser/Desktop/bookstore/src/routes/orders.ts:55:26)
+      at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+      at async Object.fetch (/Users/ser/Desktop/bookstore/src/index.ts:225:39)
+      at async /Users/ser/Desktop/bookstore/tests/integration/events.test.ts:23:17
+      at async file:///Users/ser/Desktop/bookstore/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20
+}
+
+ ✓ |core-b| tests/integration/events.test.ts (2 tests) 2459ms
+   ✓ Session 3: Outbox, Idempotent Queue Consumer, Cron & Order Status (2)
+     ✓ AC-EVT-01: keeps HTTP 201 when queue publish fails 1268ms
+     ✓ AC-EVT-02/03/04: cron drainOutbox + idempotent consumer + sales_daily reconciliation 1188ms
+stderr | tests/integration/semantic.test.ts > Session 3: Semantic Search (/api/books/semantic) > SEM-T05: returns 503 DEPENDENCY_UNAVAILABLE when AI or Vectorize fails
+Semantic search dependency failure Error: AI outage
+    at Object.run (/Users/ser/Desktop/bookstore/tests/integration/semantic.test.ts:63:17)
+    at embedText (/Users/ser/Desktop/bookstore/src/services/embeddings.ts:15:32)
+    at retrieveBooks (/Users/ser/Desktop/bookstore/src/services/retrieval.ts:35:24)
+    at handleSemanticSearch (/Users/ser/Desktop/bookstore/src/routes/semantic.ts:36:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async Object.fetch (/Users/ser/Desktop/bookstore/src/index.ts:219:16)
+
+ ✓ |core-b| tests/integration/courses.test.ts (3 tests) 3227ms
+   ✓ Session 3 Extension: University Course Textbooks (/api/courses) (3)
+     ✓ AC-EXT-02: GET /api/courses returns seeded courses 1184ms
+     ✓ AC-EXT-03 & AC-EXT-06 (CHG-003): defaults to required=1 only, ?all=true returns all 996ms
+     ✓ AC-EXT-04 & AC-EXT-05: 404 on unknown course, [] on empty course, PK error on duplicate 1044ms
+ ✓ |core-b| tests/integration/semantic.test.ts (4 tests) 4012ms
+   ✓ Session 3: Semantic Search (/api/books/semantic) (4)
+     ✓ SEM-T01: rejects empty or invalid query and limit with 400 INVALID_INPUT 1173ms
+     ✓ SEM-T02/03/04: embeds query, filters minScore & stale/invalid IDs, hydrates live D1 books 962ms
+     ✓ SEM-T05: returns 503 DEPENDENCY_UNAVAILABLE when AI or Vectorize fails 1004ms
+     ✓ AC-SEC-01: returns 429 RATE_LIMITED before calling AI when quota exceeded 870ms
+ ✓ |core-b| tests/integration/rag.test.ts (4 tests) 4031ms
+   ✓ Session 3: Grounded RAG Recommendations (/api/recommendations) (4)
+     ✓ RAG-T01: validateRecommendations strips fabricated bookIds 1172ms
+     ✓ RAG-T02: skips LLM and returns empty array when retrieval finds no matches 954ms
+     ✓ RAG-T03/04: filters hallucinated IDs and re-hydrates live D1 price & stock 1039ms
+     ✓ AC-SEC-01: enforces 429 RATE_LIMITED before calling AI 863ms
+
+ Test Files  4 passed (4)
+      Tests  13 passed (13)
+   Start at  23:01:21
+   Duration  6.31s (tests 63%, import 33%, transform 4%)
+

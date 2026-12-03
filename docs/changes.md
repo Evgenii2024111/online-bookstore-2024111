@@ -54,3 +54,53 @@ Replacing SQL `LIKE '%term%'` with FTS5 changes observable substring-matching be
 ### 3. New Test & Verification Evidence
 - **Unit & Integration**: `tests/unit/search.test.ts` and `tests/integration/fts.test.ts` (including INSERT/UPDATE/DELETE trigger sync & stock update verification).
 - **SQL Query Plan**: Captured in `evidence/sql/lab2-fts-query-plan.txt`.
+
+
+---
+
+## CHG-003: University Textbook Required-Only Default & `?all=true` Filter
+
+- **Change ID**: CHG-003
+- **Feature**: `004-university-textbooks` (`EXT-01`)
+- **Date**: 2026-12-03
+- **Author**: Student (ID: 2024111)
+- **Status**: Approved & Implemented
+
+### 1. Reason
+During Session 3 Step 7 review of `GET /api/courses/:id/books`, returning both required and recommended textbooks by default clutters syllabus views for students who only want mandatory textbooks, while faculty and students still need an option to view recommended supplementary books.
+
+### 2. Impact
+- **Specification (`specs/004-university-textbooks/spec.md`)**:
+  - Added `AC-EXT-06`: `GET /api/courses/:id/books` defaults to returning only required textbooks (`cb.required = 1`), and returns both required and recommended textbooks when `?all=true` is passed.
+  - Added `AC-UI-08`: `ExtensionPanel` includes a `Show all textbooks` checkbox toggling `?all=true`.
+- **Codebase (`src/routes/courses.ts`, `client/api.ts`, `client/components/ExtensionPanel.tsx`)**:
+  - `getCourseBooks` conditionally applies `AND cb.required = 1` unless `url.searchParams.get('all') === 'true'`.
+  - `ExtensionPanel` renders `<input type="checkbox">` bound to `showAll`.
+
+### 3. New Test & Verification Evidence
+- **Integration**: `tests/integration/courses.test.ts` (`AC-EXT-03 & AC-EXT-06 (CHG-003)`).
+- **UI**: `tests/ui/ExtensionPanel.test.tsx` (verifies default required-only rendering and `?all=true` toggle).
+
+---
+
+## Instructor-seeded Fault Exercise: AI Error Analysis (`EXT-01`)
+
+- **Exercise Type**: Instructor-seeded Fault Exercise (Session 3 Step 7)
+- **Faulty AI SQL Pattern**:
+  ```sql
+  SELECT * FROM books WHERE category_id = 1;
+  ```
+- **Why It Fails**:
+  1. **Breaks M:N Relationship**: `category_id` on `books` models a `1:N` category assignment (`categories` → `books`), so a single book cannot belong to both `CS301 Database Systems` and `IS210 Data Management`.
+  2. **Loses Relationship Attributes**: `books.category_id` has no way to represent `course_books.required` (`1` vs `0`) or course-specific metadata (`course_code`, `course_name`).
+  3. **Wrong Course Scoping**: Querying `category_id = 1` ignores `course_id` entirely, returning unrelated category books and failing `404 COURSE_NOT_FOUND` validation for unknown course IDs.
+- **Verified Fix (`src/routes/courses.ts`)**:
+  - First validate course existence (`SELECT ... FROM courses WHERE id = ?`), returning `404 COURSE_NOT_FOUND` if absent.
+  - Join through the `course_books` junction table with parameterized `course_id`:
+    ```sql
+    SELECT b.id, b.title, b.author, b.description, b.price_cents AS priceCents, b.stock, b.category_id AS categoryId, cb.required AS required
+    FROM course_books cb
+    JOIN books b ON b.id = cb.book_id
+    WHERE cb.course_id = ?
+    ORDER BY cb.required DESC, b.id ASC
+    ```

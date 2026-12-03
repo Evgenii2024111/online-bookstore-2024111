@@ -26,7 +26,7 @@ export type LocalFixture = {
   writesEnabled: boolean;
   setWritesEnabled: (enabled: boolean) => void;
   resetStock: (stock: number, priceCents?: number) => Promise<void>;
-  fetch: (path: string, init?: RequestInit) => Promise<Response>;
+  fetch: (path: string, init?: RequestInit, extraEnv?: Record<string, unknown>) => Promise<Response>;
   postOrder: (input: Purchase) => Promise<Response>;
   assertDatabaseState: (
     bookId: number,
@@ -81,17 +81,26 @@ export async function createFreshLocalFixture(options?: {
     await applySqlFile(db, "migrations/0002_fts.sql");
   }
   await applySqlFile(db, "sql/seed.sql");
+  if (!options?.unsafeNoCheck) {
+    await applySqlFile(db, "migrations/0003_event_processing.sql");
+    await applySqlFile(db, "migrations/0004_courses.sql");
+  }
   await db
     .prepare("UPDATE books SET stock = ?, price_cents = ? WHERE id = 1")
     .bind(stock, priceCents)
     .run();
 
-  const callWorker = async (path: string, init?: RequestInit) => {
+  const callWorker = async (
+    path: string,
+    init?: RequestInit,
+    extraEnv?: Record<string, unknown>
+  ) => {
     const req = new Request(`http://127.0.0.1${path}`, init);
     const env = {
       ...proxy.env,
       ASSETS: { fetch: async () => new Response("OK", { status: 200 }) } as unknown as Fetcher,
       WRITES_ENABLED: writesEnabled ? "true" : "false",
+      ...extraEnv,
     };
     return worker.fetch(req, env as never);
   };

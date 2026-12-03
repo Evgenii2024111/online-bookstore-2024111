@@ -1,5 +1,17 @@
 # Project Log
 
+## 2026-12-03 — Session 3 / Lab 3 Completion (Core B & Extension EXT-01)
+- **Specs & Config (`specs/003-events-recommendation/`, `specs/004-university-textbooks/`, `wrangler.jsonc`)**:
+  - Approved `003` (`AC-EVT-01..05`, `AC-SEM-01..02`, `AC-RAG-01..03`, `AC-SEC-01`, `AC-UI-06..07`) and `004` (`AC-EXT-01..06`, `AC-UI-08`, `CHG-003`).
+  - Added `queues` (`ORDER_QUEUE` / `bookstore-orders`), `triggers.crons` (`*/5 * * * *`), and `ratelimits` (`AI_LIMITER`) to `wrangler.jsonc` and regenerated `worker-configuration.d.ts`.
+- **Migrations & Backend**:
+  - Created and applied `migrations/0003_event_processing.sql` (`processed_events`, `sales_daily`) and `migrations/0004_courses.sql` (`courses`, `course_books`).
+  - Implemented `outbox.ts`, `consumer.ts`, `embeddings.ts`, `index-books.ts`, `retrieval.ts`, `recommendation.ts`, and routes (`orders.ts`, `semantic.ts`, `recommend.ts`, `courses.ts`, `src/index.ts`).
+- **React UI, Verification & Fault Analysis**:
+  - Built `OrderEventStatus`, `SemanticSearch`, `RecommendationPanel`, `ExtensionPanel`, wired into `OrderReceipt`, `PurchaseForm`, and `App.tsx`.
+  - Executed `npm run typecheck && npm run build && npm test`: 21/21 test files, 64/64 tests passed (`unit`, `ui`, `catalog`, `core-a`, `core-b`).
+  - Recorded `CHG-003`, Instructor-seeded Fault Exercise, real SQL/test evidence (`evidence/`), and Wiki pages.
+
 ## 2026-12-02 — Session 2 / Lab 2 Completion (Core A)
 - **Specification & Planning (`specs/002-purchase/`)**:
   - Approved `spec.md`, `plan.md`, `data-model.md`, and `tasks.md` covering `AC-ORDER-01..09`, `AC-UI-04..05`, FTS5 (`CHG-002`), and write-guard behavior.

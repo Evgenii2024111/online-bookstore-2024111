@@ -14,6 +14,12 @@
 - [[transactional-outbox]] — Atomic `order_events` emission alongside `orders`
 - [[react-purchase-flow]] — `PurchaseForm`, `OrderReceipt`, `useRef` retries, and `pending` lock
 
+## Session 3 Knowledge Graph (Core B: Queues, Semantic Search, RAG & Extension)
+- [[idempotent-consumer]] — `processed_events`, `sales_daily`, Cron drain, and `X-Request-Key` status
+- [[semantic-search]] — `@cf/baai/bge-small-en-v1.5`, Vectorize ID guard, D1 hydration, and `AI_LIMITER`
+- [[grounded-rag]] — Grounded retrieval, `validateRecommendations`, and live D1 re-hydration
+- [[individual-extension]] — `EXT-01` University Textbook `courses` ↔ `course_books` M:N mapping and `CHG-003`
+
 ## Ingested Source Records (Lab 1)
 - [[sources/lab1-database-design]] — Relational 3NF database schema & D1 migrations
 - [[sources/lab1-sql-search]] — SQL keyword search, parameterization & escaping
