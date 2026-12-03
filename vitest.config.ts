@@ -37,6 +37,19 @@ export default defineConfig({
           ],
           testTimeout: 30000
         }
+      },
+      {
+        test: {
+          name: 'core-b',
+          environment: 'node',
+          include: [
+            'tests/integration/events.test.ts',
+            'tests/integration/semantic.test.ts',
+            'tests/integration/rag.test.ts',
+            'tests/integration/courses.test.ts'
+          ],
+          testTimeout: 30000
+        }
       }
     ]
   }

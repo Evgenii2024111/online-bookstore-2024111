@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
-import type { FormEvent } from "react";
-import type { Book, Purchase, Receipt } from "../types";
-import { ApiError, purchase } from "../api";
-import { OrderReceipt } from "./OrderReceipt";
+import { useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import type { Book, Purchase, Receipt } from '../types';
+import { ApiError, purchase } from '../api';
+import { OrderReceipt } from './OrderReceipt';
 
 type Props = {
   book: Book;
@@ -19,8 +19,9 @@ export function PurchaseForm({
 }: Props) {
   const [qty, setQty] = useState(1);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [receiptRequestKey, setReceiptRequestKey] = useState('');
   const [unresolved, setUnresolved] = useState(false);
 
   const pendingPurchase = useRef<Purchase | null>(null);
@@ -50,7 +51,7 @@ export function PurchaseForm({
       !pendingPurchase.current &&
       (!Number.isSafeInteger(qty) || qty <= 0)
     ) {
-      setError("Enter a positive integer.");
+      setError('Enter a positive integer.');
       return;
     }
 
@@ -63,6 +64,7 @@ export function PurchaseForm({
         requestKey: crypto.randomUUID(),
       };
       setReceipt(null);
+      setReceiptRequestKey('');
       setUnresolved(true);
       onPendingChange(true);
     }
@@ -70,37 +72,38 @@ export function PurchaseForm({
     const input = pendingPurchase.current;
     inFlight.current = true;
     setBusy(true);
-    setError("");
+    setError('');
 
     try {
       const result = await purchase(input);
       setReceipt(result);
+      setReceiptRequestKey(input.requestKey);
       clearIntent();
       await refreshInventory();
     } catch (err) {
-      if (err instanceof ApiError && err.code === "INSUFFICIENT_STOCK") {
-        setError("Not enough books in stock.");
+      if (err instanceof ApiError && err.code === 'INSUFFICIENT_STOCK') {
+        setError('Not enough books in stock.');
         clearIntent();
         await refreshInventory();
-      } else if (err instanceof ApiError && err.code === "IDEMPOTENCY_CONFLICT") {
+      } else if (err instanceof ApiError && err.code === 'IDEMPOTENCY_CONFLICT') {
         setError(
-          "The request key belongs to a different purchase. Start a new purchase."
+          'The request key belongs to a different purchase. Start a new purchase.'
         );
         clearIntent();
       } else if (
         err instanceof ApiError &&
         [
-          "INVALID_INPUT",
-          "WRITES_DISABLED",
-          "BOOK_NOT_FOUND",
-          "CUSTOMER_NOT_FOUND",
+          'INVALID_INPUT',
+          'WRITES_DISABLED',
+          'BOOK_NOT_FOUND',
+          'CUSTOMER_NOT_FOUND',
         ].includes(err.code)
       ) {
         setError(err.message);
         clearIntent();
       } else {
         // Server may already have committed: preserve requestKey for retry
-        setError("Purchase result is uncertain. Retry the same request.");
+        setError('Purchase result is uncertain. Retry the same request.');
       }
     } finally {
       inFlight.current = false;
@@ -143,15 +146,15 @@ export function PurchaseForm({
           }
         >
           {busy
-            ? "Processing..."
+            ? 'Processing...'
             : unresolved
-            ? "Retry Same Purchase"
-            : "Buy Now"}
+              ? 'Retry Same Purchase'
+              : 'Buy Now'}
         </button>
         {busy && <p role="status">Processing purchase...</p>}
         {error && <p role="alert">{error}</p>}
       </form>
-      {receipt && <OrderReceipt receipt={receipt} />}
+      {receipt && <OrderReceipt receipt={receipt} requestKey={receiptRequestKey} />}
     </section>
   );
 }

@@ -101,3 +101,41 @@ button:disabled {
   background: #fff0ee;
   border-left: 4px solid #ab332e;
 }
+
+.app-tabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 1rem 0 1.25rem;
+}
+
+.app-tabs button.active {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.order-event-status {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #d1d5db;
+}
+
+.course-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.score,
+.reason {
+  font-size: 0.9rem;
+  color: #374151;
+}

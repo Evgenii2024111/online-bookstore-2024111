@@ -29,6 +29,35 @@
   "vars": {
     "WRITES_ENABLED": "false"
   },
+  "queues": {
+    "producers": [
+      {
+        "binding": "ORDER_QUEUE",
+        "queue": "bookstore-orders"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "bookstore-orders",
+        "max_batch_size": 10,
+        "max_retries": 3,
+        "dead_letter_queue": "bookstore-orders-dlq"
+      }
+    ]
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "ratelimits": [
+    {
+      "name": "AI_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    }
+  ],
   "observability": {
     "enabled": true
   }

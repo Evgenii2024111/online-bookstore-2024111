@@ -16,10 +16,10 @@
 - [x] Real evidence, converge, core-a only after verification.
 
 ## Lab 3 — due Dec 8
-- [ ] 003 and 004 approved; Queue retry, scheduled drain, inbox + sales_daily projection, scoped status.
-- [ ] AI/Vectorize: separate indexes, validated IDs, D1 hydration, grounded RAG, cost guard.
-- [ ] AC-EVT-01..05, AC-SEM-01..02, AC-RAG-01..03, AC-UI-06..07, AC-SEC-01.
-- [ ] Extension migration, relationship, SQL/API/React, ≥2 normal and ≥1 failure test; AI error/CHG evidence.
+- [x] 003 and 004 approved; Queue retry, scheduled drain, inbox + sales_daily projection, scoped status.
+- [x] AI/Vectorize: separate indexes, validated IDs, D1 hydration, grounded RAG, cost guard.
+- [x] AC-EVT-01..05, AC-SEM-01..02, AC-RAG-01..03, AC-UI-06..07, AC-SEC-01.
+- [x] Extension migration, relationship, SQL/API/React, ≥2 normal and ≥1 failure test; AI error/CHG evidence.
 
 ## Lab 4 — due Dec 10
 - [ ] Full regression, PR/CI, traceability per AC, five search queries with repeated measurements.

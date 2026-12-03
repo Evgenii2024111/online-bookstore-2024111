@@ -92,3 +92,20 @@ This log documents AI agent invocations, skill usage, prompt inputs, and verific
   - Implemented `client/components/OrderReceipt.tsx`, `client/components/PurchaseForm.tsx`, search mode selector in `KeywordSearch.tsx`, and integrated `refreshBooks` + `pending` lock in `client/App.tsx`.
   - Verified all unit, UI, integration, 20-trial concurrency, and negative-control (Experiments A/B/C) suites against real `workerd` + D1 (`evidence/tests/`, `evidence/sql/`).
   - Ingested sanitized snapshots into `wiki/raw/` and updated the Obsidian knowledge graph.
+
+
+---
+
+## Session 3 / Lab 3 — Queues, Semantic Search, RAG & Individual Extension (2026-12-03)
+
+### Entry 10: Feature Specifications (`003-events-recommendation` & `004-university-textbooks`)
+- **Artifacts**: `specs/003-events-recommendation/{spec.md, plan.md, data-model.md, tasks.md}` and `specs/004-university-textbooks/{spec.md, plan.md, data-model.md, tasks.md}`.
+- **Scope**: Transactional Outbox + Cloudflare Queue + Idempotent Inbox (`processed_events`, `sales_daily`), Cron `drainOutbox`, `GET /api/orders/:id/status` (`X-Request-Key` anti-enumeration), Semantic Search (`@cf/baai/bge-small-en-v1.5` + Vectorize + D1 hydration), Grounded RAG (`@cf/meta/llama-3.1-8b-instruct` + `validateRecommendations` + D1 re-hydration), `AI_LIMITER` (`429 RATE_LIMITED`), and University Textbook Course Mapping (`EXT-01`).
+
+### Entry 11: Implementation, Fault Analysis (`CHG-003`), Verification & Wiki
+- **Actions**:
+  - Updated `wrangler.jsonc` (`queues`, `triggers.crons`, `ratelimits`), ran `npm run generate-types`, created & applied `migrations/0003_event_processing.sql` and `migrations/0004_courses.sql` locally.
+  - Implemented `src/services/{outbox,embeddings,index-books,retrieval,recommendation}.ts`, `src/queue/consumer.ts`, `src/routes/{orders,semantic,recommend,courses}.ts`, and `src/index.ts` (`fetch`, `scheduled`, `queue`).
+  - Implemented `OrderEventStatus`, `SemanticSearch`, `RecommendationPanel`, `ExtensionPanel` and wired them into `OrderReceipt`, `PurchaseForm`, and `App.tsx`.
+  - Documented `CHG-003` (`AC-EXT-06` required-only default / `?all=true`) and Instructor-seeded Fault Exercise in `docs/changes.md`.
+  - Ran `npm run typecheck && npm run build && npm test` (21/21 test files, 64/64 tests passed) and captured evidence in `evidence/tests/session3-*.txt` and `evidence/sql/session3-*.txt`.
