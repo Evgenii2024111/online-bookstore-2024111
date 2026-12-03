@@ -33,7 +33,10 @@ export async function retrieveBooks(
     throw new Error('VECTORIZE_UNAVAILABLE');
   }
   const vector = await embedText(env, query);
-  const matches = await env.VECTORIZE.query(vector, { topK: Math.max(limit * 2, limit) });
+  const matches = await env.VECTORIZE.query(vector, {
+    topK: Math.min(20, Math.max(limit * 4, 20)),
+    returnMetadata: 'all',
+  });
 
   const candidates: Array<{ id: number; score: number }> = [];
   const seen = new Set<number>();
@@ -41,9 +44,18 @@ export async function retrieveBooks(
   for (const match of matches.matches ?? []) {
     const score = typeof match.score === 'number' ? match.score : 0;
     if (score < minScore) continue;
-    if (!VALID_BOOK_ID_RE.test(match.id)) continue;
-    const id = Number(match.id);
-    if (!Number.isSafeInteger(id) || seen.has(id)) continue;
+
+    let id: number | null = null;
+    if (VALID_BOOK_ID_RE.test(match.id)) {
+      id = Number(match.id);
+    } else if (/^doc:\d+$/.test(match.id)) {
+      const metaBookId = match.metadata?.bookId ?? match.metadata?.book_id;
+      if (typeof metaBookId === 'number' && Number.isSafeInteger(metaBookId) && metaBookId > 0) {
+        id = metaBookId;
+      }
+    }
+
+    if (id === null || !Number.isSafeInteger(id) || seen.has(id)) continue;
     seen.add(id);
     candidates.push({ id, score });
     if (candidates.length >= limit) break;

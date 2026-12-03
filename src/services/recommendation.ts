@@ -1,6 +1,6 @@
 import { retrieveBooks, type RetrievedBook } from './retrieval';
 
-export const GENERATION_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+export const GENERATION_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 
 export type RecommendEnv = {
   DB: D1Database;
@@ -33,21 +33,27 @@ type RawRecommendation = {
  * Parses and validates LLM recommendation output, stripping any bookId not in allowedIds.
  */
 export function validateRecommendations(
-  raw: string,
+  raw: unknown,
   allowedIds: Set<number>
 ): Array<{ bookId: number; reason: string }> {
-  const trimmed = raw.trim();
-  const jsonStart = trimmed.indexOf('[');
-  const jsonEnd = trimmed.lastIndexOf(']');
-  if (jsonStart === -1 || jsonEnd === -1 || jsonEnd < jsonStart) {
-    return [];
-  }
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(trimmed.slice(jsonStart, jsonEnd + 1));
-  } catch {
-    return [];
+  let parsed: unknown = raw;
+  if (typeof raw === 'string') {
+    const trimmed = raw.trim();
+    const jsonStart = trimmed.indexOf('[');
+    const jsonEnd = trimmed.lastIndexOf(']');
+    if (jsonStart === -1 || jsonEnd === -1 || jsonEnd < jsonStart) {
+      return [];
+    }
+    try {
+      parsed = JSON.parse(trimmed.slice(jsonStart, jsonEnd + 1));
+    } catch {
+      return [];
+    }
+  } else if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+    const obj = parsed as { recommendations?: unknown };
+    if (Array.isArray(obj.recommendations)) {
+      parsed = obj.recommendations;
+    }
   }
 
   if (!Array.isArray(parsed)) return [];
